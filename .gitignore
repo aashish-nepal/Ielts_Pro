@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# user-uploaded content (local storage provider — dev only)
+/public/uploads/
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
