@@ -14,30 +14,49 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createWritingPrompt } from "@/server/actions/admin";
+import { createWritingPrompt, updateWritingPrompt } from "@/server/actions/admin";
 
-export function NewWritingPromptForm() {
+type Module = "ACADEMIC" | "GENERAL_TRAINING";
+type TaskType = "ACADEMIC_TASK_1" | "ACADEMIC_TASK_2" | "GENERAL_TASK_1" | "GENERAL_TASK_2";
+
+export function WritingPromptForm({
+  promptId,
+  initial,
+}: {
+  promptId?: string;
+  initial?: {
+    module: Module;
+    type: TaskType;
+    title: string;
+    prompt: string;
+    minWords: number;
+    imageUrl: string;
+  };
+}) {
   const router = useRouter();
-  const [module, setModule] = useState<"ACADEMIC" | "GENERAL_TRAINING">("ACADEMIC");
-  const [type, setType] = useState<"ACADEMIC_TASK_1" | "ACADEMIC_TASK_2" | "GENERAL_TASK_1" | "GENERAL_TASK_2">(
-    "ACADEMIC_TASK_2",
-  );
-  const [title, setTitle] = useState("");
-  const [prompt, setPrompt] = useState("");
-  const [minWords, setMinWords] = useState(250);
-  const [imageUrl, setImageUrl] = useState("");
+  const isEditing = Boolean(promptId);
+  const [module, setModule] = useState<Module>(initial?.module ?? "ACADEMIC");
+  const [type, setType] = useState<TaskType>(initial?.type ?? "ACADEMIC_TASK_2");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [prompt, setPrompt] = useState(initial?.prompt ?? "");
+  const [minWords, setMinWords] = useState(initial?.minWords ?? 250);
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
   const [pending, startTransition] = useTransition();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     startTransition(async () => {
-      const result = await createWritingPrompt({ module, type, title, prompt, minWords, imageUrl });
+      const data = { module, type, title, prompt, minWords, imageUrl };
+      const result = promptId
+        ? await updateWritingPrompt(promptId, data)
+        : await createWritingPrompt(data);
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
-      toast.success("Writing prompt created as a draft.");
+      toast.success(isEditing ? "Writing prompt updated." : "Writing prompt created as a draft.");
       router.push("/admin/content");
+      router.refresh();
     });
   }
 
@@ -106,7 +125,7 @@ export function NewWritingPromptForm() {
       </div>
 
       <Button type="submit" disabled={pending}>
-        {pending ? "Creating…" : "Create as draft"}
+        {pending ? "Saving…" : isEditing ? "Save changes" : "Create as draft"}
       </Button>
     </form>
   );

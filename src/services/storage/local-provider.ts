@@ -3,7 +3,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { StorageProvider } from "./types";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "recordings");
+const UPLOAD_ROOT = path.join(process.cwd(), "public", "uploads");
 
 /**
  * Dev-only fallback: writes to the local filesystem under public/uploads.
@@ -17,16 +17,19 @@ export class LocalStorageProvider implements StorageProvider {
     buffer,
     filename,
     contentType,
+    folder = "recordings",
   }: {
     buffer: Buffer;
     filename: string;
     contentType: string;
+    folder?: string;
   }): Promise<string> {
     void contentType;
-    await mkdir(UPLOAD_DIR, { recursive: true });
+    const uploadDir = path.join(UPLOAD_ROOT, folder);
+    await mkdir(uploadDir, { recursive: true });
     const ext = path.extname(filename) || ".webm";
     const uniqueName = `${randomUUID()}${ext}`;
-    await writeFile(path.join(UPLOAD_DIR, uniqueName), buffer);
-    return `/uploads/recordings/${uniqueName}`;
+    await writeFile(path.join(uploadDir, uniqueName), buffer);
+    return `/uploads/${folder}/${uniqueName}`;
   }
 }

@@ -15,14 +15,30 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { createSpeakingPrompt } from "@/server/actions/admin";
+import { createSpeakingPrompt, updateSpeakingPrompt } from "@/server/actions/admin";
 
-export function NewSpeakingPromptForm() {
+type Part = "PART_1" | "PART_2" | "PART_3";
+
+export function SpeakingPromptForm({
+  promptId,
+  initial,
+}: {
+  promptId?: string;
+  initial?: {
+    part: Part;
+    topic: string;
+    cueCardText: string;
+    followUps: string[];
+  };
+}) {
   const router = useRouter();
-  const [part, setPart] = useState<"PART_1" | "PART_2" | "PART_3">("PART_1");
-  const [topic, setTopic] = useState("");
-  const [cueCardText, setCueCardText] = useState("");
-  const [followUps, setFollowUps] = useState<string[]>([""]);
+  const isEditing = Boolean(promptId);
+  const [part, setPart] = useState<Part>(initial?.part ?? "PART_1");
+  const [topic, setTopic] = useState(initial?.topic ?? "");
+  const [cueCardText, setCueCardText] = useState(initial?.cueCardText ?? "");
+  const [followUps, setFollowUps] = useState<string[]>(
+    initial?.followUps && initial.followUps.length > 0 ? initial.followUps : [""],
+  );
   const [pending, startTransition] = useTransition();
 
   function updateFollowUp(index: number, value: string) {
@@ -32,18 +48,22 @@ export function NewSpeakingPromptForm() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     startTransition(async () => {
-      const result = await createSpeakingPrompt({
+      const data = {
         part,
         topic,
         cueCardText,
         followUps: followUps.map((f) => f.trim()).filter(Boolean),
-      });
+      };
+      const result = promptId
+        ? await updateSpeakingPrompt(promptId, data)
+        : await createSpeakingPrompt(data);
       if (!result.ok) {
         toast.error(result.error);
         return;
       }
-      toast.success("Speaking prompt created as a draft.");
+      toast.success(isEditing ? "Speaking prompt updated." : "Speaking prompt created as a draft.");
       router.push("/admin/content");
+      router.refresh();
     });
   }
 
@@ -110,7 +130,7 @@ export function NewSpeakingPromptForm() {
       )}
 
       <Button type="submit" disabled={pending}>
-        {pending ? "Creating…" : "Create as draft"}
+        {pending ? "Saving…" : isEditing ? "Save changes" : "Create as draft"}
       </Button>
     </form>
   );

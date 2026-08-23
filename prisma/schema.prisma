@@ -126,6 +126,7 @@ enum AIFeature {
   STUDY_PLAN
   COACH_CHAT
   VOCABULARY_EXPLANATION
+  CONTENT_GENERATION
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -308,8 +309,9 @@ model Test {
   status      ContentStatus @default(DRAFT)
   isDiagnostic Boolean @default(false)
 
-  sections TestSection[]
-  attempts TestAttempt[]
+  sections   TestSection[]
+  attempts   TestAttempt[]
+  studyTasks StudyTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -464,6 +466,7 @@ model WritingPrompt {
   status      ContentStatus @default(DRAFT)
 
   submissions WritingSubmission[]
+  studyTasks  StudyTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -522,6 +525,8 @@ model SpeakingPrompt {
   cueCardText String? @db.Text // Part 2 only
   followUps   String[] // Part 1 / Part 3 questions
   status      ContentStatus @default(DRAFT)
+
+  studyTasks StudyTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -620,6 +625,8 @@ model GrammarLesson {
   content  String @db.Text
   status   ContentStatus @default(DRAFT)
 
+  studyTasks StudyTask[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -657,6 +664,19 @@ model StudyTask {
   title        String
   durationMins Int
   status       StudyTaskStatus @default(PENDING)
+
+  // Optional deep link to the specific content this task recommends — set by
+  // the AI-personalized planner's resolution step (never by the AI itself,
+  // which never sees real DB ids). SetNull so deleting the linked content
+  // only drops the deep link, never the task/history.
+  testId           String?
+  test             Test?           @relation(fields: [testId], references: [id], onDelete: SetNull)
+  writingPromptId  String?
+  writingPrompt    WritingPrompt?  @relation(fields: [writingPromptId], references: [id], onDelete: SetNull)
+  speakingPromptId String?
+  speakingPrompt   SpeakingPrompt? @relation(fields: [speakingPromptId], references: [id], onDelete: SetNull)
+  grammarLessonId  String?
+  grammarLesson    GrammarLesson?  @relation(fields: [grammarLessonId], references: [id], onDelete: SetNull)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

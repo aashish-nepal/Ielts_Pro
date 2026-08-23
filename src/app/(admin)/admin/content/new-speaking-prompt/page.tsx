@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { NewSpeakingPromptForm } from "@/features/admin/components/new-speaking-prompt-form";
+import { SpeakingPromptForm } from "@/features/admin/components/speaking-prompt-form";
 
 export const metadata: Metadata = { title: "Admin — New Speaking Prompt" };
 
@@ -10,7 +10,7 @@ export default function NewSpeakingPromptPage() {
         <h1 className="text-2xl font-semibold">New speaking prompt</h1>
         <p className="text-muted-foreground">Created as a draft — publish it from the content list.</p>
       </div>
-      <NewSpeakingPromptForm />
+      <SpeakingPromptForm />
     </div>
   );
 }

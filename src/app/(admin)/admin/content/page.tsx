@@ -9,8 +9,17 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = { title: "Admin — Content" };
 
 export default async function AdminContentPage() {
-  const { tests, questions, writingPrompts, speakingPrompts, vocabularyWords, grammarLessons, blogPosts } =
-    await getContentOverview();
+  const {
+    tests,
+    questions,
+    writingPrompts,
+    speakingPrompts,
+    vocabularyWords,
+    grammarLessons,
+    blogPosts,
+    vocabularyWordItems,
+    grammarLessonItems,
+  } = await getContentOverview();
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
@@ -40,6 +49,7 @@ export default async function AdminContentPage() {
               title={t.title}
               subtitle={t.slug}
               status={t.status}
+              needsAudio={t.needsAudio}
             />
           ))}
         </CardContent>
@@ -86,6 +96,48 @@ export default async function AdminContentPage() {
               title={p.topic}
               subtitle={p.part}
               status={p.status}
+            />
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Vocabulary words</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {vocabularyWordItems.length === 0 && (
+            <p className="text-sm text-muted-foreground">No vocabulary words yet.</p>
+          )}
+          {vocabularyWordItems.map((w) => (
+            <ContentToggleRow
+              key={w.id}
+              kind="vocabularyWord"
+              id={w.id}
+              title={w.word}
+              subtitle={`${w.partOfSpeech} · ${w.difficulty}`}
+              status={w.status}
+            />
+          ))}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Grammar lessons</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          {grammarLessonItems.length === 0 && (
+            <p className="text-sm text-muted-foreground">No grammar lessons yet.</p>
+          )}
+          {grammarLessonItems.map((l) => (
+            <ContentToggleRow
+              key={l.id}
+              kind="grammarLesson"
+              id={l.id}
+              title={l.title}
+              subtitle={l.category}
+              status={l.status}
             />
           ))}
         </CardContent>

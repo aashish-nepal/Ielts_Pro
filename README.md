@@ -90,10 +90,14 @@ except the database, which is required.
 | `AUTH_SECRET` | Yes | `openssl rand -base64 32` |
 | `AUTH_URL` / `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` in dev |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | No | Enables "Continue with Google" |
-| `ANTHROPIC_API_KEY` | No | Required for AI writing/speaking/coach features |
+| `ANTHROPIC_API_KEY` | No | Required for AI writing/speaking/coach features (default provider) |
 | `AI_WRITING_MODEL` / `AI_SPEAKING_MODEL` / `AI_COACH_MODEL` | No | Default to `claude-opus-5` |
+| `AI_CONTENT_MODEL` | No | Default to `claude-sonnet-5` — used by the daily vocabulary/grammar content cron |
+| `AI_PROVIDER` | No | Set to `gemini` to run all AI features on Gemini's free tier instead of Claude |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | No | Required only when `AI_PROVIDER=gemini`. Model defaults to `gemini-3.6-flash` |
 | `STRIPE_SECRET_KEY` / `STRIPE_WEBHOOK_SECRET` / `STRIPE_PRICE_ID_PRO_*` | No | Required for checkout/billing |
 | `RESEND_API_KEY` / `EMAIL_FROM` | No | Falls back to console logging |
+| `CRON_SECRET` | No | Bearer token required on `/api/cron/*` routes when set — leave unset for local testing |
 
 ## Database setup
 

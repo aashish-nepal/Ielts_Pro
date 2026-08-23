@@ -41,26 +41,83 @@ export async function getAdminOverview() {
 
 export async function getAdminUsers(search: string) {
   return prisma.user.findMany({
-    where: search
-      ? { OR: [{ email: { contains: search, mode: "insensitive" } }, { name: { contains: search, mode: "insensitive" } }] }
-      : {},
+    where: {
+      deletedAt: null,
+      ...(search
+        ? {
+            OR: [
+              { email: { contains: search, mode: "insensitive" } },
+              { name: { contains: search, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    },
     include: { subscription: true, profile: true },
     orderBy: { createdAt: "desc" },
     take: 50,
   });
 }
 
-export async function getContentOverview() {
-  const [tests, questions, writingPrompts, speakingPrompts, vocabularyWords, grammarLessons, blogPosts] =
-    await Promise.all([
-      prisma.test.findMany({ orderBy: { createdAt: "desc" } }),
-      prisma.question.count(),
-      prisma.writingPrompt.findMany({ orderBy: { createdAt: "desc" } }),
-      prisma.speakingPrompt.findMany({ orderBy: { createdAt: "desc" } }),
-      prisma.vocabularyWord.count({ where: { status: "PUBLISHED" } }),
-      prisma.grammarLesson.count({ where: { status: "PUBLISHED" } }),
-      prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } }),
-    ]);
+export async function getTestAudioRows(testId: string) {
+  const test = await prisma.test.findUnique({
+    where: { id: testId },
+    select: {
+      id: true,
+      title: true,
+      sections: {
+        orderBy: { order: "asc" },
+        select: {
+          id: true,
+          title: true,
+          skill: true,
+          audios: { orderBy: { order: "asc" }, select: { id: true, title: true, url: true } },
+        },
+      },
+    },
+  });
+  return test;
+}
 
-  return { tests, questions, writingPrompts, speakingPrompts, vocabularyWords, grammarLessons, blogPosts };
+export async function getContentOverview() {
+  const [
+    rawTests,
+    questions,
+    writingPrompts,
+    speakingPrompts,
+    vocabularyWords,
+    grammarLessons,
+    blogPosts,
+    vocabularyWordItems,
+    grammarLessonItems,
+  ] = await Promise.all([
+    prisma.test.findMany({
+      orderBy: { createdAt: "desc" },
+      include: { sections: { include: { audios: { select: { url: true } } } } },
+    }),
+    prisma.question.count(),
+    prisma.writingPrompt.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.speakingPrompt.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.vocabularyWord.count({ where: { status: "PUBLISHED" } }),
+    prisma.grammarLesson.count({ where: { status: "PUBLISHED" } }),
+    prisma.blogPost.findMany({ orderBy: { createdAt: "desc" } }),
+    prisma.vocabularyWord.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
+    prisma.grammarLesson.findMany({ orderBy: { createdAt: "desc" }, take: 30 }),
+  ]);
+
+  const tests = rawTests.map(({ sections, ...test }) => ({
+    ...test,
+    needsAudio: sections.some((s) => s.audios.some((a) => a.url === "")),
+  }));
+
+  return {
+    tests,
+    questions,
+    writingPrompts,
+    speakingPrompts,
+    vocabularyWords,
+    grammarLessons,
+    blogPosts,
+    vocabularyWordItems,
+    grammarLessonItems,
+  };
 }

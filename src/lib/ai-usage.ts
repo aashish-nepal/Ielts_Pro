@@ -8,6 +8,8 @@ const PRICING_PER_MILLION_TOKENS: Record<string, { input: number; output: number
   "claude-opus-5": { input: 5, output: 25 },
   "claude-sonnet-5": { input: 3, output: 15 },
   "claude-haiku-4-5": { input: 1, output: 5 },
+  // Free tier — update if the account moves to Gemini's paid pricing.
+  "gemini-3.6-flash": { input: 0, output: 0 },
 };
 
 const MONTHLY_LIMIT_BY_FEATURE: Partial<Record<AIFeature, number>> = {

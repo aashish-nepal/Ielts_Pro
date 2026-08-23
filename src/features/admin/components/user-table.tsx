@@ -4,7 +4,18 @@ import { useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { setUserSuspended } from "@/server/actions/admin";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { deleteUser, setUserSuspended } from "@/server/actions/admin";
 
 type UserRow = {
   id: string;
@@ -18,10 +29,18 @@ type UserRow = {
 
 export function UserTable({ users }: { users: UserRow[] }) {
   const [pending, startTransition] = useTransition();
+  const [deleting, startDeleteTransition] = useTransition();
 
   function handleToggle(userId: string, suspended: boolean) {
     startTransition(async () => {
       const result = await setUserSuspended(userId, suspended);
+      if (!result.ok) toast.error(result.error);
+    });
+  }
+
+  function handleDelete(userId: string) {
+    startDeleteTransition(async () => {
+      const result = await deleteUser(userId);
       if (!result.ok) toast.error(result.error);
     });
   }
@@ -59,15 +78,77 @@ export function UserTable({ users }: { users: UserRow[] }) {
                   <Badge variant="outline">Active</Badge>
                 )}
               </td>
-              <td className="px-4 py-2.5 text-right">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={pending || u.role !== "STUDENT"}
-                  onClick={() => handleToggle(u.id, !u.isSuspended)}
-                >
-                  {u.isSuspended ? "Unsuspend" : "Suspend"}
-                </Button>
+              <td className="px-4 py-2.5">
+                <div className="flex justify-end gap-2">
+                  {u.isSuspended ? (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={pending || u.role !== "STUDENT"}
+                      onClick={() => handleToggle(u.id, false)}
+                    >
+                      Unsuspend
+                    </Button>
+                  ) : (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button size="sm" variant="outline" disabled={pending || u.role !== "STUDENT"}>
+                          Suspend
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Suspend {u.name ?? u.email}?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This immediately blocks {u.email} from signing in. You can unsuspend
+                            the account at any time.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleToggle(u.id, true)}
+                            className="bg-destructive text-white hover:bg-destructive/90"
+                          >
+                            Suspend
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={deleting || u.role !== "STUDENT"}
+                        className="text-destructive hover:text-destructive"
+                      >
+                        Delete
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete {u.name ?? u.email}?</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          This permanently disables {u.email}&rsquo;s sign-in and anonymizes their
+                          account. Their history is retained per our privacy policy but this
+                          cannot be undone from this screen.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction
+                          onClick={() => handleDelete(u.id)}
+                          className="bg-destructive text-white hover:bg-destructive/90"
+                        >
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
               </td>
             </tr>
           ))}

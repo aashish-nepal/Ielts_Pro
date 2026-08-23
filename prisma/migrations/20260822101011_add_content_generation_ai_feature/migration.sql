@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "AIFeature" ADD VALUE 'CONTENT_GENERATION';

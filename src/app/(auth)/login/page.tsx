@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { GoogleIcon } from "@/components/shared/google-icon";
 import {
   Card,
   CardContent,
@@ -92,6 +93,7 @@ function LoginForm() {
           className="mt-3 w-full"
           onClick={() => signIn("google", { callbackUrl })}
         >
+          <GoogleIcon className="size-4" />
           Continue with Google
         </Button>
       </CardContent>

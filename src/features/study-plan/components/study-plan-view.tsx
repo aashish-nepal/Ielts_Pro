@@ -45,7 +45,23 @@ type Task = {
   durationMins: number;
   status: string;
   scheduledFor: Date;
+  writingPromptId?: string | null;
+  test?: { slug: string } | null;
+  grammarLesson?: { slug: string } | null;
 };
+
+function taskLink(task: Task): string {
+  if (task.skill === "WRITING" && task.writingPromptId) {
+    return `/practice/writing/${task.writingPromptId}`;
+  }
+  if ((task.skill === "READING" || task.skill === "LISTENING") && task.test) {
+    return `/practice/${task.skill.toLowerCase()}/${task.test.slug}`;
+  }
+  if (task.skill === "GRAMMAR" && task.grammarLesson) {
+    return `/grammar/${task.grammarLesson.slug}`;
+  }
+  return SKILL_LINK[task.skill] ?? "/dashboard";
+}
 
 export function StudyPlanView({ tasks }: { tasks: Task[] }) {
   const [isPending, startTransition] = useTransition();
@@ -114,7 +130,7 @@ export function StudyPlanView({ tasks }: { tasks: Task[] }) {
                     {!done && !skipped && (
                       <div className="flex flex-wrap gap-1.5">
                         <Button size="sm" variant="outline" asChild>
-                          <Link href={SKILL_LINK[task.skill] ?? "/dashboard"}>Start</Link>
+                          <Link href={taskLink(task)}>Start</Link>
                         </Button>
                         <Button
                           size="icon"

@@ -18,6 +18,10 @@ export async function getDashboardData(userId: string) {
           scheduledFor: { gte: startOfDay(now), lte: endOfDay(now) },
         },
         orderBy: { createdAt: "asc" },
+        include: {
+          test: { select: { slug: true } },
+          grammarLesson: { select: { slug: true } },
+        },
       }),
       prisma.studyTask.aggregate({
         where: {
